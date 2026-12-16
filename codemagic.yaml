@@ -1,0 +1,25 @@
+workflows:
+  site-control-ios-simulator:
+    name: Site Control iOS - Simulator QA
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      xcode: latest
+      node: 22
+    scripts:
+      - name: Run existing Site Control regression tests
+        script: |
+          node --test tests/*.test.cjs qa/*.test.cjs
+      - name: Generate native iOS project
+        script: |
+          set -e
+          command -v xcodegen >/dev/null || brew install xcodegen
+          xcodegen generate --spec project.yml
+      - name: Build unsigned simulator app
+        script: |
+          set -e
+          xcodebuild -project SiteControl.xcodeproj -scheme SiteControl -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+          test -f build/Build/Products/Debug-iphonesimulator/SiteControl.app/index.html
+    artifacts:
+      - build/Build/Products/Debug-iphonesimulator/SiteControl.app
+      - build/Build/Products/Debug-iphonesimulator/*.dSYM

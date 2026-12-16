@@ -1,0 +1,28 @@
+name: SiteControl
+options:
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  SiteControl:
+    type: application
+    platform: iOS
+    sources:
+      - path: ios/SiteControl
+      - path: index.html
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.zshakiri.sitecontrol.qa
+        PRODUCT_NAME: SiteControl
+        INFOPLIST_KEY_CFBundleDisplayName: Site Control
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        GENERATE_INFOPLIST_FILE: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SWIFT_VERSION: "5.0"
+        MARKETING_VERSION: "3.11.6"
+        CURRENT_PROJECT_VERSION: "1"
+schemes:
+  SiteControl:
+    build:
+      targets:
+        SiteControl: all
