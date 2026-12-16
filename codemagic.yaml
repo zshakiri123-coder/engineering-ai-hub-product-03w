@@ -36,6 +36,8 @@ workflows:
         script: |
           set -e
           xcode-project build-ipa --project SiteControl.xcodeproj --scheme SiteControl
+      - name: Verify final IPA metadata before Apple upload
+        script: python3 ios/verify_ipa.py
     artifacts:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
