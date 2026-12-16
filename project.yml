@@ -12,15 +12,16 @@ targets:
         buildPhase: resources
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.zshakiri.sitecontrol.qa
+        PRODUCT_BUNDLE_IDENTIFIER: com.zshakiri.sitecontrol
         PRODUCT_NAME: SiteControl
-        INFOPLIST_KEY_CFBundleDisplayName: Site Control
+        INFOPLIST_KEY_CFBundleDisplayName: Site Control Engineering
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         GENERATE_INFOPLIST_FILE: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         TARGETED_DEVICE_FAMILY: "1,2"
         SWIFT_VERSION: "5.0"
-        MARKETING_VERSION: "3.11.6"
-        CURRENT_PROJECT_VERSION: "1"
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "2"
 schemes:
   SiteControl:
     build:

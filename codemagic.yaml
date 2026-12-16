@@ -1,25 +1,38 @@
 workflows:
-  site-control-ios-simulator:
-    name: Site Control iOS - Simulator QA
+  site-control-ios-testflight:
+    name: Site Control Engineering - TestFlight
     instance_type: mac_mini_m2
-    max_build_duration: 30
+    max_build_duration: 45
+    integrations:
+      app_store_connect: Codemagicsamsung2026
     environment:
       xcode: latest
       node: 22
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.zshakiri.sitecontrol
     scripts:
-      - name: Run existing Site Control regression tests
-        script: |
-          node --test tests/*.test.cjs qa/*.test.cjs
-      - name: Generate native iOS project
+      - name: Run Site Control regression tests
         script: |
           set -e
+          node --test tests/*.test.cjs qa/*.test.cjs
+      - name: Generate iOS project and app icon
+        script: |
+          set -e
+          python3 ios/generate_icon.py
           command -v xcodegen >/dev/null || brew install xcodegen
           xcodegen generate --spec project.yml
-      - name: Build unsigned simulator app
+      - name: Apply signing profiles
+        script: xcode-project use-profiles
+      - name: Build signed IPA
         script: |
           set -e
-          xcodebuild -project SiteControl.xcodeproj -scheme SiteControl -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
-          test -f build/Build/Products/Debug-iphonesimulator/SiteControl.app/index.html
+          xcode-project build-ipa --project SiteControl.xcodeproj --scheme SiteControl
     artifacts:
-      - build/Build/Products/Debug-iphonesimulator/SiteControl.app
-      - build/Build/Products/Debug-iphonesimulator/*.dSYM
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: false
+        submit_to_app_store: false
