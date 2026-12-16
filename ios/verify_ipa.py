@@ -10,6 +10,8 @@ with zipfile.ZipFile(ipas[0]) as z:
     for key in ("UISupportedInterfaceOrientations", "UISupportedInterfaceOrientations~ipad"):
         assert set(info.get(key, [])) == orientations, (key, info.get(key))
     assert info["CFBundleIdentifier"] == "com.zshakiri.sitecontrol", info["CFBundleIdentifier"]
-    assert str(info["CFBundleVersion"]) == "3", info["CFBundleVersion"]
+    assert str(info["CFBundleVersion"]) == "4", info["CFBundleVersion"]
     assert set(info["UIDeviceFamily"]) == {1, 2}, info["UIDeviceFamily"]
+    assert info.get("NSCameraUsageDescription")
+    assert info.get("NSPhotoLibraryUsageDescription")
     print("IPA preflight PASS: bundle ID, build number, universal device family and four orientations")

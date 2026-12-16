@@ -6,7 +6,19 @@ import UIKit
 struct SiteControlApp: App {
     var body: some Scene {
         WindowGroup {
-            SiteControlView()
+            VStack(spacing: 0) {
+                SiteControlView()
+                HStack {
+                    Spacer()
+                    Link("Privacy Policy", destination: URL(string: "https://structuraengineeringlab.wordpress.com/product-03-privacy/")!)
+                    Spacer()
+                    Link("Support", destination: URL(string: "https://structuraengineeringlab.wordpress.com/product-03-support/")!)
+                    Spacer()
+                }
+                .font(.footnote)
+                .padding(.vertical, 8)
+                .background(.bar)
+            }
         }
     }
 }
@@ -18,8 +30,9 @@ struct SiteControlView: UIViewControllerRepresentable {
     func updateUIViewController(_ uiViewController: SiteControlController, context: Context) {}
 }
 
-final class SiteControlController: UIViewController, WKUIDelegate, WKScriptMessageHandler {
+final class SiteControlController: UIViewController, WKUIDelegate, WKNavigationDelegate, WKDownloadDelegate, WKScriptMessageHandler {
     private var webView: WKWebView!
+    private var downloadFiles: [ObjectIdentifier: URL] = [:]
     override func loadView() {
         let configuration = WKWebViewConfiguration()
         configuration.websiteDataStore = .default()
@@ -27,8 +40,16 @@ final class SiteControlController: UIViewController, WKUIDelegate, WKScriptMessa
         configuration.userContentController.addUserScript(WKUserScript(
             source: "window.print = function() { window.webkit.messageHandlers.siteControlPrint.postMessage('print'); };",
             injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-SiteControlScreenshotEnglish") {
+            configuration.userContentController.addUserScript(WKUserScript(
+                source: "try { localStorage.setItem('product03w.preferences.rev3_7', JSON.stringify({language:'en',units:'SI'})); } catch(e) {}",
+                injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        }
+        #endif
         webView = WKWebView(frame: .zero, configuration: configuration)
         webView.uiDelegate = self
+        webView.navigationDelegate = self
         view = webView
     }
     override func viewDidLoad() {
@@ -38,6 +59,49 @@ final class SiteControlController: UIViewController, WKUIDelegate, WKScriptMessa
             return
         }
         webView.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
+    }
+    func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        if navigationAction.shouldPerformDownload {
+            decisionHandler(.download)
+        } else {
+            decisionHandler(.allow)
+        }
+    }
+    func webView(_ webView: WKWebView, navigationAction: WKNavigationAction, didBecome download: WKDownload) {
+        download.delegate = self
+    }
+    func webView(_ webView: WKWebView, navigationResponse: WKNavigationResponse, didBecome download: WKDownload) {
+        download.delegate = self
+    }
+    func download(_ download: WKDownload, decideDestinationUsing response: URLResponse, suggestedFilename: String, completionHandler: @escaping (URL?) -> Void) {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        do {
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            let name = URL(fileURLWithPath: suggestedFilename).lastPathComponent
+            let destination = folder.appendingPathComponent(name.isEmpty || name == "." || name == ".." ? "SiteControl-export" : name)
+            downloadFiles[ObjectIdentifier(download)] = destination
+            completionHandler(destination)
+        } catch {
+            completionHandler(nil)
+        }
+    }
+    func downloadDidFinish(_ download: WKDownload) {
+        guard let url = downloadFiles.removeValue(forKey: ObjectIdentifier(download)) else { return }
+        let activity = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+        activity.popoverPresentationController?.sourceView = view
+        activity.popoverPresentationController?.sourceRect = CGRect(x: view.bounds.midX, y: view.bounds.midY, width: 1, height: 1)
+        activity.completionWithItemsHandler = { _, _, _, _ in
+            try? FileManager.default.removeItem(at: url.deletingLastPathComponent())
+        }
+        present(activity, animated: true)
+    }
+    func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) {
+        if let url = downloadFiles.removeValue(forKey: ObjectIdentifier(download)) {
+            try? FileManager.default.removeItem(at: url.deletingLastPathComponent())
+        }
+        let alert = UIAlertController(title: "Export failed", message: "Please try again. Your project remains in the app.", preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "OK", style: .default))
+        present(alert, animated: true)
     }
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
         guard message.name == "siteControlPrint", message.frameInfo.isMainFrame else { return }
