@@ -18,10 +18,11 @@
     "firstName": "Zahiruddin",
     "lastName": "Shakiri",
     "email": "zahiruddinshakiri@yahoo.com",
-    "phone": null
+    "phone": null,
+    "phoneNote": "Verified from prior STRUCTURA App Review record; omitted from public repository for privacy. Enter directly in App Store Connect."
   },
   "signInRequired": false,
   "reviewNotes": "No account or login is required. The app bundles its project control interface locally. Start in Project / Files, create a project or load the sample project, then explore Dashboard, QTO / Schedule, Daily Log, Costs, QA / QC, RFI / Risk, Materials, Equipment, Workforce, Reports and Verification. HOLD indicates an item requiring further review. Project information stays on the device; users choose when to export or share. The app is intended for project management and preliminary checks, not independent design certification. Privacy and Support links appear in the app.",
   "privacyDeclarationProposed": "Data Not Collected, subject to runtime and actual distribution audit",
-  "releaseRecommendation": "Manual release after approval; price, territories, age-rating answers, export compliance and content rights must be confirmed for this app."
+  "releaseRecommendation": "Manual release after approval (matches verified STRUCTURA setting). Price, territories, age rating, export compliance and rights require Site Control-specific confirmation."
 }

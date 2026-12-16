@@ -22,6 +22,11 @@ workflows:
           python3 ios/generate_icon.py
           command -v xcodegen >/dev/null || brew install xcodegen
           xcodegen generate --spec project.yml
+      - name: Build and capture real simulator screenshots
+        script: |
+          set -e
+          xcodebuild -project SiteControl.xcodeproj -scheme SiteControl -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath review-sim CODE_SIGNING_ALLOWED=NO build
+          python3 ios/capture_review_screenshots.py
       - name: Apply signing profiles
         script: xcode-project use-profiles
       - name: Build signed IPA
@@ -33,6 +38,8 @@ workflows:
     artifacts:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
+      - app-store/screenshots/*.jpg
+      - app-store/metadata-en-US.json
     publishing:
       app_store_connect:
         auth: integration
